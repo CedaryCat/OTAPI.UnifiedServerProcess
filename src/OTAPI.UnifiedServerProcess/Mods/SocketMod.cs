@@ -100,12 +100,26 @@ namespace Terraria.Net.Sockets
         }
         void ISocket.AsyncSend(ReadOnlyMemory<byte> data, SocketSendCallback callback, object state) {
             var copy = ArrayPool<byte>.Shared.Rent(data.Length);
+            int[] returned = new int[1];
+            data.CopyTo(copy);
             try {
-                data.CopyTo(copy);
-                ((ISocket)this).AsyncSend(copy, 0, data.Length, callback, state);
+                ((ISocket)this).AsyncSend(copy, 0, data.Length, static boxed => {
+                    var tuple = (Tuple<byte[], SocketSendCallback, object, int[]>)boxed;
+                    try {
+                        tuple.Item2?.Invoke(tuple.Item3);
+                    }
+                    finally {
+                        if (System.Threading.Interlocked.Exchange(ref tuple.Item4[0], 1) == 0) {
+                            ArrayPool<byte>.Shared.Return(tuple.Item1);
+                        }
+                    }
+                }, new Tuple<byte[], SocketSendCallback, object, int[]>(copy, callback, state, returned));
             }
-            finally {
-                ArrayPool<byte>.Shared.Return(copy);
+            catch {
+                if (System.Threading.Interlocked.Exchange(ref returned[0], 1) == 0) {
+                    ArrayPool<byte>.Shared.Return(copy);
+                }
+                throw;
             }
         }
     }

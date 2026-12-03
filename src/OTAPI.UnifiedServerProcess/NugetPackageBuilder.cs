@@ -69,9 +69,12 @@ namespace OTAPI.UnifiedServerProcess
 
                 packageBuilder.AddFiles(outputDir.FullName, "COPYING.txt", "");
 
-                string openNatSource = Path.Combine(AppContext.BaseDirectory, "OpenNAT.dll");
-                bool hasOpenNat = File.Exists(openNatSource);
-                if (hasOpenNat) {
+                bool requiresOpenNat = modder.Module.AssemblyReferences.Any(x => x.Name == "OpenNAT");
+                if (requiresOpenNat) {
+                    string openNatSource = Path.Combine(AppContext.BaseDirectory, "OpenNAT.dll");
+                    if (!File.Exists(openNatSource)) {
+                        throw new FileNotFoundException("OTAPI references OpenNAT, but OpenNAT.dll was not found in the patcher base directory.", openNatSource);
+                    }
                     File.Copy(openNatSource, Path.Combine(outputDir.FullName, "OpenNAT.dll"), overwrite: true);
                 }
 
@@ -79,7 +82,7 @@ namespace OTAPI.UnifiedServerProcess
                     string dest = Path.Combine("lib", platform);
                     packageBuilder.AddFiles(outputDir.FullName, "OTAPI.dll", dest);
                     packageBuilder.AddFiles(outputDir.FullName, "OTAPI.Runtime.dll", dest);
-                    if (hasOpenNat) {
+                    if (requiresOpenNat) {
                         packageBuilder.AddFiles(outputDir.FullName, "OpenNAT.dll", dest);
                     }
                 }
