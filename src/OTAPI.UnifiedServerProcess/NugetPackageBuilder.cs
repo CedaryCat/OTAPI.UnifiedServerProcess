@@ -69,10 +69,19 @@ namespace OTAPI.UnifiedServerProcess
 
                 packageBuilder.AddFiles(outputDir.FullName, "COPYING.txt", "");
 
+                string openNatSource = Path.Combine(AppContext.BaseDirectory, "OpenNAT.dll");
+                bool hasOpenNat = File.Exists(openNatSource);
+                if (hasOpenNat) {
+                    File.Copy(openNatSource, Path.Combine(outputDir.FullName, "OpenNAT.dll"), overwrite: true);
+                }
+
                 foreach (string? platform in platforms) {
                     string dest = Path.Combine("lib", platform);
                     packageBuilder.AddFiles(outputDir.FullName, "OTAPI.dll", dest);
                     packageBuilder.AddFiles(outputDir.FullName, "OTAPI.Runtime.dll", dest);
+                    if (hasOpenNat) {
+                        packageBuilder.AddFiles(outputDir.FullName, "OpenNAT.dll", dest);
+                    }
                 }
 
                 if (File.Exists(PackageFileName))

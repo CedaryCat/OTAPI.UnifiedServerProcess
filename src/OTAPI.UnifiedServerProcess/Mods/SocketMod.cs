@@ -19,6 +19,8 @@ namespace Terraria.Net.Sockets
     {
         [MonoMod.MonoModIgnore]
         void Close();
+        [MonoMod.MonoModIgnore]
+        void AsyncSend(byte[] data, int offset, int size, SocketSendCallback callback, object state = null);
         void AsyncSendNoCopy(byte[] data, int offset, int size, SocketSendCallback callback, object state = null);
         void AsyncSend(ReadOnlyMemory<byte> data, SocketSendCallback callback, object state = null);
     }
@@ -26,6 +28,8 @@ namespace Terraria.Net.Sockets
     {
         [MonoMod.MonoModIgnore]
         void ISocket.Close() { }
+        [MonoMod.MonoModIgnore]
+        void ISocket.AsyncSend(byte[] data, int offset, int size, SocketSendCallback callback, object state) { }
         public TcpClient _connection;
         void ISocket.AsyncSendNoCopy(byte[] data, int offset, int size, SocketSendCallback callback, object state) {
             _connection.GetStream().BeginWrite(data, offset, size, static result => {
@@ -61,6 +65,8 @@ namespace Terraria.Net.Sockets
     {
         [MonoMod.MonoModIgnore]
         void ISocket.Close() { }
+        [MonoMod.MonoModIgnore]
+        void ISocket.AsyncSend(byte[] data, int offset, int size, SocketSendCallback callback, object state) { }
         public RemoteAddress _remoteAddress;
         void ISocket.AsyncSendNoCopy(byte[] data, int offset, int size, SocketSendCallback callback, object state) {
             if (offset is not 0) {
@@ -81,6 +87,26 @@ namespace Terraria.Net.Sockets
             SocialAPI.Network.Send(_remoteAddress, copy, data.Length);
             ArrayPool<byte>.Shared.Return(copy);
             callback.BeginInvoke(state, null, null);
+        }
+    }
+    public class GNS_Socket : ISocket
+    {
+        [MonoMod.MonoModIgnore]
+        void ISocket.Close() { }
+        [MonoMod.MonoModIgnore]
+        void ISocket.AsyncSend(byte[] data, int offset, int size, SocketSendCallback callback, object state) { }
+        void ISocket.AsyncSendNoCopy(byte[] data, int offset, int size, SocketSendCallback callback, object state) {
+            ((ISocket)this).AsyncSend(data, offset, size, callback, state);
+        }
+        void ISocket.AsyncSend(ReadOnlyMemory<byte> data, SocketSendCallback callback, object state) {
+            var copy = ArrayPool<byte>.Shared.Rent(data.Length);
+            try {
+                data.CopyTo(copy);
+                ((ISocket)this).AsyncSend(copy, 0, data.Length, callback, state);
+            }
+            finally {
+                ArrayPool<byte>.Shared.Return(copy);
+            }
         }
     }
 }
