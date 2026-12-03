@@ -322,11 +322,6 @@ namespace OTAPI.UnifiedServerProcess.Core.Patching.GeneralPatching
                         }
                     }
 
-                    foreach (MethodDefinition? oldMethod in oldClosureType.Methods) {
-                        MethodDefinition newMethod = closureType.Methods.Single(m => m.Name == oldMethod.Name);
-                        ProcessMethod(arguments, mappedMethods, cachedClosureObjs, newMethod);
-                    }
-
                     closureVariable.VariableType = MonoModCommon.Structure.DeepMapTypeReference(closureVariable.VariableType, option);
 
                     // No overload in closure type, so we can only check the name and avoid managing the change of parameters in copy
@@ -401,9 +396,7 @@ namespace OTAPI.UnifiedServerProcess.Core.Patching.GeneralPatching
             if (anyModified) {
                 cachedClosureObjs.Add(closureObjData.ClosureType.FullName, userMethod, closureObjData);
                 closureObjData.ApplyMethod(containingType, userMethod, closureMethodDef, jumpSites);
-                if (!declaringChanged) {
-                    ProcessMethod(arguments, mappedMethods, cachedClosureObjs, closureMethodDef);
-                }
+                ProcessMethod(arguments, mappedMethods, cachedClosureObjs, closureMethodDef);
                 return next;
             }
             return null;

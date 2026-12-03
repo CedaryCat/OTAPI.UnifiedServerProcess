@@ -97,11 +97,11 @@ namespace OTAPI.UnifiedServerProcess.Extensions
             if (_cache.TryGetValue(cacheKey, out bool cachedResult))
                 return cachedResult;
 
-            if (type.IsByReference || type.IsPointer)
+            if (type.IsByReference || type.IsPointer || type.IsFunctionPointer || type.IsPinned)
                 return CacheAndReturn(cacheKey, false);
 
             // String is normally behave like a value type
-            if (!type.IsValueType && type.FullName != type.Module.TypeSystem.String.FullName)
+            if (!type.IsValueType && type.FullName != "System.String")
                 return CacheAndReturn(cacheKey, false);
 
             TypeDefinition? typeDef = type.TryResolve();

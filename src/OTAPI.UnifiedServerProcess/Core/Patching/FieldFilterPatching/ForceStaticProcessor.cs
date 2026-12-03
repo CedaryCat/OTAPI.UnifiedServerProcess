@@ -35,6 +35,9 @@ namespace OTAPI.UnifiedServerProcess.Core.Patching.FieldFilterPatching
             "Terraria.UI.UIElement",
             // ignore DebugNetworkStream it should not run on server
             "Terraria.Net.Sockets.DebugNetworkStream",
+            // ignore GNS native transport wrapper and socket dispatch tables
+            "GNS_API",
+            "Terraria.Net.Sockets.GNS_Socket",
             // ignore BufferPool, it should be a global singleton
             "Terraria.DataStructures.BufferPool",
         ];

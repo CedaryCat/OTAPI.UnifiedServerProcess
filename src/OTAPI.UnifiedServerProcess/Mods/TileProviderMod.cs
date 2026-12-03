@@ -2213,7 +2213,8 @@ class TileSystemPatchLogic
                 }
 
                 foreach (var local in method.Body.Variables) {
-                    if (local.VariableType.FullName == tileCollectionDefOld.FullName) {
+                    if (local.VariableType.FullName == tileCollectionDefOld.FullName
+                        || (local.VariableType is ArrayType { Rank: 2 } arr && arr.ElementType.FullName == tileTypeOldDef.FullName)) {
                         local.VariableType = tileCollectionDef;
                     }
                 }
